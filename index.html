@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAO Labs 5–10 Study Guide | x86 Assembly Language</title>
+<style>
+  /* ===== GENERAL ===== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    color: #1a1a2e;
+    background: #f4f6fa;
+    line-height: 1.7;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 24px; }
+
+  /* ===== COVER PAGE ===== */
+  .cover {
+    background: linear-gradient(135deg, #0f3460 0%, #16213e 60%, #1a1a2e 100%);
+    color: white;
+    padding: 60px 40px;
+    border-radius: 12px;
+    margin-bottom: 36px;
+    text-align: center;
+  }
+  .cover h1 { font-size: 2.4em; margin-bottom: 10px; letter-spacing: 1px; }
+  .cover .subtitle { font-size: 1.1em; color: #a8d8ea; margin-bottom: 18px; }
+  .cover .labs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .cover .labs span {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: 600;
+  }
+  .cover .note {
+    margin-top: 22px;
+    font-size: 0.88em;
+    color: #c9d6df;
+    font-style: italic;
+  }
+
+  /* ===== TOC ===== */
+  .toc {
+    background: white;
+    border-radius: 10px;
+    padding: 24px 30px;
+    margin-bottom: 36px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+  .toc h2 { color: #0f3460; margin-bottom: 14px; border-bottom: 2px solid #e8e8e8; padding-bottom: 8px; }
+  .toc ol { padding-left: 22px; }
+  .toc li { margin: 5px 0; }
+  .toc a { color: #0f3460; text-decoration: none; font-weight: 500; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    background: white;
+    border-radius: 10px;
+    padding: 30px 34px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 3px solid #0f3460;
+  }
+  .lab-badge {
+    background: #0f3460;
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .section h2 { color: #0f3460; font-size: 1.4em; }
+  .section h3 { color: #16213e; font-size: 1.15em; margin: 22px 0 10px; border-left: 4px solid #e94560; padding-left: 10px; }
+  .section h4 { color: #0f3460; font-size: 1em; margin: 16px 0 6px; }
+  .section p { margin-bottom: 10px; }
+
+  /* ===== KEYWORD CARD ===== */
+  .kw-card {
+    background: #f8faff;
+    border: 1px solid #dde4f0;
+    border-left: 5px solid #0f3460;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  .kw-title {
+    font-size: 1.1em;
+    font-weight: 700;
+    color: #0f3460;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.5px;
+  }
+  .kw-def { margin: 6px 0 8px; font-size: 0.95em; }
+  .kw-syntax { background: #1a1a2e; color: #00d4ff; padding: 8px 14px; border-radius: 5px; font-family: 'Courier New', monospace; font-size: 0.88em; margin: 6px 0; white-space: pre; overflow-x: auto; }
+  .kw-cpp { background: #0d3b00; color: #b5f06e; padding: 8px 14px; border-radius: 5px; font-family: 'Courier New', monospace; font-size: 0.88em; margin: 6px 0; white-space: pre; overflow-x: auto; }
+  .kw-asm { background: #1a1a2e; color: #f0e68c; padding: 8px 14px; border-radius: 5px; font-family: 'Courier New', monospace; font-size: 0.88em; margin: 6px 0; white-space: pre; overflow-x: auto; }
+  .label-small { font-size: 0.78em; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; color: #888; }
+
+  /* ===== CODE BLOCK ===== */
+  .code-block {
+    background: #1a1a2e;
+    color: #f8f8f2;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.86em;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 14px 0;
+    white-space: pre;
+  }
+  .code-block .comment { color: #75715e; }
+  .code-block .keyword { color: #66d9e8; font-weight: bold; }
+  .code-block .register { color: #a6e22e; }
+  .code-block .string { color: #e6db74; }
+  .code-block .number { color: #ae81ff; }
+
+  /* ===== COMPARISON TABLE ===== */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9em; }
+  th { background: #0f3460; color: white; padding: 9px 14px; text-align: left; }
+  td { padding: 8px 14px; border-bottom: 1px solid #e8e8e8; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7f9ff; }
+  td code { background: #eef2ff; padding: 2px 6px; border-radius: 3px; font-family: 'Courier New', monospace; font-size: 0.9em; color: #0f3460; }
+
+  /* ===== INFO / WARNING BOXES ===== */
+  .info-box {
+    background: #e8f4fd;
+    border-left: 5px solid #3498db;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 0.93em;
+  }
+  .warning-box {
+    background: #fff8e6;
+    border-left: 5px solid #f39c12;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 0.93em;
+  }
+  .tip-box {
+    background: #e9fbe5;
+    border-left: 5px solid #27ae60;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 0.93em;
+  }
+  .box-title { font-weight: 700; margin-bottom: 4px; }
+
+  /* ===== FOUNDATION SECTION ===== */
+  .foundation { background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%); }
+
+  /* ===== PRINT STYLES ===== */
+  @media print {
+    body { background: white; font-size: 12px; }
+    .container { padding: 0; max-width: 100%; }
+    .cover { background: #0f3460 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 40px 30px; }
+    .section { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+    .kw-card { page-break-inside: avoid; }
+    .code-block { page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .kw-syntax, .kw-cpp, .kw-asm { -webkit-print-color-adjust: exact; print-color-adjust: exact; page-break-inside: avoid; }
+    th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .info-box, .warning-box, .tip-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ===== COVER ===== -->
+<div class="cover">
+  <h1>🖥️ x86 Assembly Language</h1>
+  <div class="subtitle">Computer Architecture &amp; Organization — CAO Labs Study Guide</div>
+  <p style="color:#c9d6df; font-size:0.95em;">Complete Viva Preparation: Labs 5 → 10</p>
+  <div class="labs">
+    <span>Lab 05 · Arithmetic</span>
+    <span>Lab 06 · Branching</span>
+    <span>Lab 07 · Loops</span>
+    <span>Lab 08 · Procedures</span>
+    <span>Lab 09 · Macros</span>
+    <span>Lab 10 · Arrays</span>
+  </div>
+  <div class="note">Written for students who already know C / C++ — every keyword explained with C++ comparison</div>
+</div>
+
+<!-- ===== TOC ===== -->
+<div class="toc">
+  <h2>📋 Table of Contents</h2>
+  <ol>
+    <li><a href="#foundation">Assembly Foundation — Basic Program Body (required background)</a></li>
+    <li><a href="#lab05">Lab 05 — Arithmetic Instructions (ADD, SUB, MUL, DIV, INC, DEC, NEG)</a></li>
+    <li><a href="#lab06">Lab 06 — Branching Instructions (JMP, CMP, Conditional Jumps)</a></li>
+    <li><a href="#lab07">Lab 07 — Loop Structures (LOOP instruction, while / for / until patterns)</a></li>
+    <li><a href="#lab08">Lab 08 — Procedures (PROC / ENDP, CALL, RET)</a></li>
+    <li><a href="#lab09">Lab 09 — Macros (MACRO / ENDM, parameters, stack passing)</a></li>
+    <li><a href="#lab10">Lab 10 — Arrays (DUP, indexed access, 2D arrays)</a></li>
+    <li><a href="#quickref">Quick Reference Card — All Instructions at a Glance</a></li>
+  </ol>
+</div>
+
+<!-- ===== SECTION 0: FOUNDATION ===== -->
+<div id="foundation" class="section foundation">
+  <div class="section-header">
+    <span class="lab-badge">FOUNDATION</span>
+    <h2>Assembly Program Basic Structure — What Every Program Needs</h2>
+  </div>
+
+  <p>Before diving into Labs 5–10, you must understand the <strong>skeleton</strong> of every 8086 assembly program. Think of it like <code>#include</code> and <code>main()</code> in C++.</p>
+
+  <h3>The Three Segments (like Sections in Memory)</h3>
+  <table>
+    <tr><th>Segment</th><th>Assembly Directive</th><th>C++ Equivalent</th><th>What Goes Here</th></tr>
+    <tr><td><strong>Stack Segment</strong></td><td><code>.STACK 100H</code></td><td>Call stack (automatic)</td><td>Space reserved for function calls &amp; return addresses</td></tr>
+    <tr><td><strong>Data Segment</strong></td><td><code>.DATA</code></td><td>Global variables section</td><td>Variable and string declarations</td></tr>
+    <tr><td><strong>Code Segment</strong></td><td><code>.CODE</code></td><td>Function definitions</td><td>All instructions (the actual program logic)</td></tr>
+  </table>
+
+  <h3>Complete Skeleton Program</h3>
+  <div class="code-block"><span class="comment">; ─────────────────────────────────────────────────
+; Minimum working 8086 Assembly program skeleton
+; ─────────────────────────────────────────────────</span>
+<span class="keyword">.MODEL</span> SMALL          <span class="comment">; tells assembler: code in 1 segment, data in 1 segment</span>
+<span class="keyword">.STACK</span> 100H           <span class="comment">; reserve 256 bytes for the call stack</span>
+
+<span class="keyword">.DATA</span>                  <span class="comment">; ── data segment starts here ──</span>
+    msg DB <span class="string">"Hello$"</span>    <span class="comment">; declare a string variable ($ = end marker)</span>
+    num DW 5            <span class="comment">; declare a word (16-bit) variable</span>
+
+<span class="keyword">.CODE</span>                  <span class="comment">; ── code segment starts here ──</span>
+MAIN PROC              <span class="comment">; PROC = start of procedure (like a function)</span>
+    MOV AX, @data      <span class="comment">; load data segment address into AX</span>
+    MOV DS, AX         <span class="comment">; point DS register to our data segment</span>
+
+    <span class="comment">; ... your code here ...</span>
+
+    MOV AH, 4CH        <span class="comment">; AH=4CH → DOS: "terminate program"</span>
+    INT 21H            <span class="comment">; call DOS interrupt (like exit(0) in C)</span>
+MAIN ENDP              <span class="comment">; ENDP = end of procedure</span>
+END MAIN               <span class="comment">; END = entry point is MAIN</span></div>
+
+  <h3>Key Keywords Explained</h3>
+
+  <div class="kw-card">
+    <div class="kw-title">.MODEL SMALL</div>
+    <div class="kw-def">Tells the assembler how large your program is. <strong>SMALL</strong> = code fits in one 64KB segment, data fits in one 64KB segment. This is used for almost all student programs.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">// No direct equivalent. Think of it as telling the compiler:
+// "this is a small program, optimize memory layout accordingly."</div>
+  </div>
+
+  <div class="kw-card">
+    <div class="kw-title">.STACK 100H</div>
+    <div class="kw-def">Reserves <strong>256 bytes</strong> (100 hex) of memory for the stack. The stack is used for saving return addresses when you CALL a procedure, and for pushing/popping values.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">// In C++, the call stack is managed automatically by the OS/compiler.
+// You never write ".STACK" yourself.</div>
+  </div>
+
+  <div class="kw-card">
+    <div class="kw-title">.DATA</div>
+    <div class="kw-def">Marks the beginning of the data segment. All variable and string declarations go here. Same as declaring global variables at the top of a C file.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">// Global variables in C++:
+int num = 5;
+char msg[] = "Hello";</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">    num DW 5
+    msg DB "Hello$"</div>
+  </div>
+
+  <div class="kw-card">
+    <div class="kw-title">.CODE</div>
+    <div class="kw-def">Marks the beginning of the code segment — where all instructions live. Like the "body" of your C++ file where functions are defined.</div>
+  </div>
+
+  <div class="kw-card">
+    <div class="kw-title">PROC / ENDP</div>
+    <div class="kw-def">PROC marks the <em>start</em> of a procedure (function). ENDP marks the <em>end</em>. Every code block must be inside a PROC…ENDP pair.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">void myFunc() {   // ← PROC
+    // body
+}                 // ← ENDP</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">myFunc PROC
+    ; body
+myFunc ENDP</div>
+  </div>
+
+  <div class="kw-card">
+    <div class="kw-title">MOV AX, @data / MOV DS, AX</div>
+    <div class="kw-def">These two lines are boilerplate that <strong>must appear at the start of MAIN</strong> to link the DS (Data Segment) register to your <code>.DATA</code> section. Without this, variables in .DATA are inaccessible. <code>@data</code> is a special symbol the assembler replaces with the address of your data segment.</div>
+    <div class="label-small">Why Two Lines? (Can't do MOV DS, @data directly)</div>
+    <div class="kw-asm">    MOV AX, @data   ; load address of .DATA into AX first
+    MOV DS, AX      ; then copy AX into DS (DS can't be loaded directly)</div>
+  </div>
+
+  <div class="kw-card">
+    <div class="kw-title">MOV AH, 4CH / INT 21H</div>
+    <div class="kw-def">This is how you <strong>exit the program</strong>. AH=4CH tells DOS function handler "terminate." INT 21H triggers the DOS interrupt. Always the last thing before ENDP in MAIN.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">return 0;   // or exit(0);</div>
+  </div>
+
+  <h3>General Purpose Registers (Quick Reference)</h3>
+  <table>
+    <tr><th>Register</th><th>Full Name</th><th>Primary Use</th><th>C++ Analogy</th></tr>
+    <tr><td><code>AX / AL / AH</code></td><td>Accumulator</td><td>Arithmetic operations, I/O (AH for function codes)</td><td>Main temp variable</td></tr>
+    <tr><td><code>BX</code></td><td>Base</td><td>Memory base address, general purpose</td><td>Pointer variable</td></tr>
+    <tr><td><code>CX</code></td><td>Counter</td><td>Loop counter (LOOP instruction uses CX)</td><td><code>int i</code> in a for loop</td></tr>
+    <tr><td><code>DX / DL</code></td><td>Data</td><td>I/O display (DL for output char), extended MUL/DIV</td><td>Output variable</td></tr>
+    <tr><td><code>SP</code></td><td>Stack Pointer</td><td>Points to top of stack (auto-managed)</td><td>Stack frame pointer</td></tr>
+    <tr><td><code>DS</code></td><td>Data Segment</td><td>Points to data segment (set at program start)</td><td>Base pointer to global variables</td></tr>
+    <tr><td><code>SI / DI</code></td><td>Source/Dest Index</td><td>Array indexing, string ops</td><td>Array index variable</td></tr>
+  </table>
+
+  <h3>Data Declaration Directives (DB, DW, DD)</h3>
+  <table>
+    <tr><th>Directive</th><th>Meaning</th><th>Size</th><th>C++ Equivalent</th></tr>
+    <tr><td><code>DB</code></td><td>Define Byte</td><td>1 byte (8-bit)</td><td><code>char</code> or <code>unsigned char</code></td></tr>
+    <tr><td><code>DW</code></td><td>Define Word</td><td>2 bytes (16-bit)</td><td><code>short int</code></td></tr>
+    <tr><td><code>DD</code></td><td>Define Double Word</td><td>4 bytes (32-bit)</td><td><code>int</code> or <code>long</code></td></tr>
+    <tr><td><code>EQU</code></td><td>Define Constant</td><td>No memory allocated</td><td><code>#define</code> or <code>const</code></td></tr>
+  </table>
+
+  <h3>DOS Interrupt 21H — Input/Output (needed in all labs)</h3>
+  <table>
+    <tr><th>AH Value</th><th>Function</th><th>Input/Output</th><th>C++ Equivalent</th></tr>
+    <tr><td><code>AH = 1</code></td><td>Read character (with echo)</td><td>Result in AL</td><td><code>char c = getchar();</code></td></tr>
+    <tr><td><code>AH = 2</code></td><td>Print single character</td><td>Put char in DL</td><td><code>putchar(c);</code></td></tr>
+    <tr><td><code>AH = 8</code></td><td>Read character (no echo)</td><td>Result in AL</td><td><code>getch();</code></td></tr>
+    <tr><td><code>AH = 9</code></td><td>Print string</td><td>Put address in DX, string ends with '$'</td><td><code>printf("%s", str);</code></td></tr>
+    <tr><td><code>AH = 4CH</code></td><td>Exit program</td><td>—</td><td><code>return 0;</code></td></tr>
+  </table>
+
+  <div class="info-box">
+    <div class="box-title">📌 MOV Instruction — The Most Used Instruction</div>
+    <strong>MOV destination, source</strong> — copies a value into a register or memory location.<br>
+    Think of it as <code>destination = source;</code> in C++.<br>
+    <code>MOV AX, 5</code> → same as <code>int ax = 5;</code><br>
+    <code>MOV AX, BX</code> → same as <code>ax = bx;</code><br>
+    <strong>Rule:</strong> Both operands must be the same size. You CANNOT do MOV between two memory locations directly.
+  </div>
+
+  <div class="tip-box">
+    <div class="box-title">💡 LEA vs MOV for strings</div>
+    <code>LEA DX, msg</code> loads the <em>address</em> of msg into DX (like taking <code>&amp;msg</code> in C++).<br>
+    Used with AH=9 to print strings: <code>MOV DX, OFFSET msg</code> does the same thing.
+  </div>
+</div>
+
+
+<!-- ===== LAB 05 ===== -->
+<div id="lab05" class="section">
+  <div class="section-header">
+    <span class="lab-badge">LAB 05</span>
+    <h2>Arithmetic Instructions</h2>
+  </div>
+  <p>Lab 05 introduces all arithmetic operations in 8086 assembly. If you've done <code>+, -, *, /</code> in C++, these are the same operations but done explicitly through registers with specific rules.</p>
+
+  <h3>ADD — Addition</h3>
+  <div class="kw-card">
+    <div class="kw-title">ADD destination, source</div>
+    <div class="kw-def">Adds the value of <strong>source</strong> to <strong>destination</strong> and stores the result in destination. Sets the flags CF, ZF, SF, OF, PF, AF.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">int a = 5, b = 3;
+a = a + b;   // a += b;</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">MOV AX, 5      ; AX = 5
+MOV BX, 3      ; BX = 3
+ADD AX, BX     ; AX = AX + BX = 8</div>
+    <table>
+      <tr><th>Allowed Combinations</th><th>Example</th></tr>
+      <tr><td>Register + Register</td><td><code>ADD AX, BX</code></td></tr>
+      <tr><td>Register + Constant</td><td><code>ADD AX, 10</code></td></tr>
+      <tr><td>Memory + Register</td><td><code>ADD num, AX</code></td></tr>
+      <tr><td>Memory + Constant</td><td><code>ADD num, 5</code></td></tr>
+    </table>
+  </div>
+
+  <h3>SUB — Subtraction</h3>
+  <div class="kw-card">
+    <div class="kw-title">SUB destination, source</div>
+    <div class="kw-def">Subtracts source from destination. Same operand rules as ADD.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">a = a - b;   // a -= b;</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">MOV AX, 10
+MOV BX, 3
+SUB AX, BX     ; AX = 10 - 3 = 7</div>
+  </div>
+
+  <h3>INC — Increment (add 1)</h3>
+  <div class="kw-card">
+    <div class="kw-title">INC operand</div>
+    <div class="kw-def">Adds 1 to the operand. More efficient than <code>ADD reg, 1</code>. Takes 1 byte of code vs 3 for ADD. Does NOT affect CF (Carry Flag).</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">i++;   // or ++i;</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">INC AX       ; AX = AX + 1
+INC num      ; [memory] = [memory] + 1</div>
+  </div>
+
+  <h3>DEC — Decrement (subtract 1)</h3>
+  <div class="kw-card">
+    <div class="kw-title">DEC operand</div>
+    <div class="kw-def">Subtracts 1 from the operand. Does NOT affect CF.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">i--;   // or --i;</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">DEC CX       ; CX = CX - 1 (commonly used in loop counters)</div>
+  </div>
+
+  <h3>NEG — Negate (Two's Complement)</h3>
+  <div class="kw-card">
+    <div class="kw-title">NEG operand</div>
+    <div class="kw-def">Negates the value — replaces it with its two's complement. Positive becomes negative and vice versa. Computed as: <strong>operand = 0 - operand</strong>.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">a = -a;</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">MOV AX, 5
+NEG AX       ; AX = -5 (stored as FFFFh - 5 + 1 = FFFBh in two's complement)</div>
+  </div>
+
+  <h3>MUL — Unsigned Multiplication</h3>
+  <div class="kw-card">
+    <div class="kw-title">MUL source</div>
+    <div class="kw-def">Unsigned multiplication. The other operand is <strong>implicitly</strong> in AL (for 8-bit) or AX (for 16-bit). You only provide ONE operand — the second is always the accumulator. Result is stored in AX (8-bit) or DX:AX (16-bit).</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">unsigned int result = a * b;   // for unsigned numbers</div>
+    <div class="label-small">Assembly — 8-bit multiplication (AL × operand → AX)</div>
+    <div class="kw-asm">MOV AL, 5      ; AL = 5  (first factor — always in AL)
+MOV BL, 3      ; BL = 3  (second factor)
+MUL BL         ; AX = AL * BL = 5 * 3 = 15
+               ; result is in AX (not AL!)</div>
+    <div class="label-small">Assembly — 16-bit multiplication (AX × operand → DX:AX)</div>
+    <div class="kw-asm">MOV AX, 1000   ; AX = 1000  (first factor — always in AX)
+MOV BX, 200    ; BX = 200
+MUL BX         ; DX:AX = AX * BX = 200,000
+               ; high 16 bits → DX, low 16 bits → AX</div>
+    <div class="warning-box">
+      <div class="box-title">⚠️ Important: Where is the result?</div>
+      • 8-bit MUL: result goes into <strong>AX</strong> (2 bytes)<br>
+      • 16-bit MUL: result goes into <strong>DX:AX</strong> (DX holds high word, AX holds low word)<br>
+      This is because the result of multiplying two 16-bit numbers can be 32-bits wide!
+    </div>
+  </div>
+
+  <h3>IMUL — Signed Multiplication</h3>
+  <div class="kw-card">
+    <div class="kw-title">IMUL source</div>
+    <div class="kw-def">Same as MUL but treats operands as <strong>signed</strong> numbers. If both numbers are positive, result is same as MUL. If one is negative, result will be negative (two's complement).</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">int result = a * b;   // signed multiplication (default in C++)</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">MOV AL, -3     ; AL = -3 (FDh in two's complement)
+MOV BL, 5
+IMUL BL        ; AX = -3 * 5 = -15</div>
+  </div>
+
+  <h3>DIV — Unsigned Division</h3>
+  <div class="kw-card">
+    <div class="kw-title">DIV source</div>
+    <div class="kw-def">Unsigned division. The <strong>dividend</strong> (number being divided) is always in AX (for 8-bit divisor) or DX:AX (for 16-bit divisor). The result is split into <strong>quotient</strong> and <strong>remainder</strong>.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">int quotient  = a / b;   // integer division
+int remainder = a % b;   // modulo</div>
+    <div class="label-small">Assembly — 8-bit division (AX ÷ BL)</div>
+    <div class="kw-asm">MOV AX, 17     ; AX = 17  (the dividend — goes in AX for 8-bit div)
+MOV BL, 5      ; BL = 5   (the divisor)
+DIV BL         ; AL = 17 / 5 = 3  (quotient → AL)
+               ; AH = 17 % 5 = 2  (remainder → AH)</div>
+    <div class="label-small">Assembly — 16-bit division (DX:AX ÷ BX)</div>
+    <div class="kw-asm">MOV DX, 0      ; clear DX (high part of dividend)
+MOV AX, 1000   ; AX = 1000 (low part of dividend)
+MOV BX, 7      ; BX = 7 (divisor)
+DIV BX         ; AX = quotient, DX = remainder</div>
+    <table>
+      <tr><th>Divisor Size</th><th>Dividend Location</th><th>Quotient</th><th>Remainder</th></tr>
+      <tr><td>8-bit (BL)</td><td>AX</td><td>AL</td><td>AH</td></tr>
+      <tr><td>16-bit (BX)</td><td>DX:AX</td><td>AX</td><td>DX</td></tr>
+    </table>
+  </div>
+
+  <h3>IDIV — Signed Division</h3>
+  <div class="kw-card">
+    <div class="kw-title">IDIV source</div>
+    <div class="kw-def">Same as DIV but for signed numbers. Remainder has the same sign as the dividend.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">int q = -17 / 5;   // q = -3
+int r = -17 % 5;   // r = -2 (same sign as dividend)</div>
+  </div>
+
+  <h3>Complete Example — All Four Operations</h3>
+  <div class="code-block"><span class="comment">; Lab 05 Example: compute num1+num2, num1-num2, num1*num2, num1/num2</span>
+<span class="keyword">.MODEL</span> SMALL
+<span class="keyword">.STACK</span> 100H
+<span class="keyword">.DATA</span>
+    num1 DB 6
+    num2 DB 2
+<span class="keyword">.CODE</span>
+MAIN PROC
+    MOV AX, @data
+    MOV DS, AX
+
+    <span class="comment">; ── Addition: result = num1 + num2 ──</span>
+    MOV AL, num1       <span class="comment">; AL = 6</span>
+    ADD AL, num2       <span class="comment">; AL = 6 + 2 = 8</span>
+
+    <span class="comment">; ── Subtraction: result = num1 - num2 ──</span>
+    MOV AL, num1       <span class="comment">; AL = 6</span>
+    SUB AL, num2       <span class="comment">; AL = 6 - 2 = 4</span>
+
+    <span class="comment">; ── Multiplication: result = num1 * num2 ──</span>
+    MOV AL, num1       <span class="comment">; AL = 6 (first factor always in AL)</span>
+    MOV BL, num2       <span class="comment">; BL = 2</span>
+    MUL BL             <span class="comment">; AX = AL * BL = 12  (result in AX!)</span>
+
+    <span class="comment">; ── Division: quotient = num1 / num2 ──</span>
+    MOV AX, 0          <span class="comment">; clear AX</span>
+    MOV AL, num1       <span class="comment">; AX = 0006 (dividend in AX for byte div)</span>
+    MOV BL, num2       <span class="comment">; BL = 2 (divisor)</span>
+    DIV BL             <span class="comment">; AL = 6/2 = 3 (quotient),  AH = 6%2 = 0 (remainder)</span>
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+END MAIN</div>
+
+  <div class="warning-box">
+    <div class="box-title">⚠️ Most Common Mistakes in Lab 05</div>
+    1. <strong>MUL/DIV forget where result goes</strong>: MUL BL → result in AX (not AL). DIV BL → quotient in AL, remainder in AH.<br>
+    2. <strong>Division overflow</strong>: If you divide without clearing DX (for 16-bit), you get garbage in the dividend.<br>
+    3. <strong>Mixing byte and word operands</strong>: ADD AX, BL is illegal — sizes must match.
+  </div>
+</div>
+
+
+<!-- ===== LAB 06 ===== -->
+<div id="lab06" class="section">
+  <div class="section-header">
+    <span class="lab-badge">LAB 06</span>
+    <h2>Program Control — Branching (Jumps)</h2>
+  </div>
+  <p>Lab 06 is about <strong>if/else logic and goto</strong>. In C++ you use <code>if</code>, <code>else</code>, <code>goto</code>. In assembly, you use <strong>CMP</strong> to compare and then <strong>conditional jump</strong> instructions to branch.</p>
+
+  <h3>JMP — Unconditional Jump</h3>
+  <div class="kw-card">
+    <div class="kw-title">JMP label</div>
+    <div class="kw-def">Unconditionally transfers execution to the specified <strong>label</strong>. No condition is checked. Control always jumps.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">goto label;   // or: while(true) { ... }</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">start:
+    MOV AH, 2
+    INT 21H
+    JMP start    ; infinite loop — jumps back to "start" unconditionally</div>
+    <div class="info-box">
+      <div class="box-title">📌 Labels in Assembly</div>
+      A label is just a name followed by a colon <code>:</code>. It marks a position in code. When you write <code>JMP start</code>, the assembler replaces "start" with the actual memory address of that instruction.
+    </div>
+  </div>
+
+  <h3>CMP — Compare (sets flags for conditional jumps)</h3>
+  <div class="kw-card">
+    <div class="kw-title">CMP operand1, operand2</div>
+    <div class="kw-def">Compares two values by <strong>subtracting operand2 from operand1</strong>, but <strong>does NOT store the result</strong> — it only sets the flags (ZF, CF, SF, OF). Always used before a conditional jump instruction.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">// CMP is like the condition in an if statement:
+if (a == b) { ... }   // CMP a, b + JE
+if (a > b)  { ... }   // CMP a, b + JA (unsigned) or JG (signed)
+if (a < b)  { ... }   // CMP a, b + JB (unsigned) or JL (signed)</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">CMP AX, BX     ; computes AX - BX, sets flags (AX and BX unchanged!)
+JE equal       ; jump if AX == BX (ZF=1)
+JNE notequal   ; jump if AX != BX (ZF=0)</div>
+    <div class="warning-box">
+      <div class="box-title">⚠️ CMP does NOT change AX or BX</div>
+      CMP subtracts internally to set flags, but the values of the operands remain unchanged. This is unlike SUB which stores the result.
+    </div>
+  </div>
+
+  <h3>Conditional Jump Instructions</h3>
+  <p>After a CMP, you use one of these instructions to branch based on the result:</p>
+
+  <h4>For Unsigned Comparisons (use with unsigned data)</h4>
+  <table>
+    <tr><th>Instruction</th><th>Meaning</th><th>Flag Checked</th><th>C++ Equivalent</th></tr>
+    <tr><td><code>JE / JZ</code></td><td>Jump if Equal / Zero</td><td>ZF=1</td><td><code>if (a == b)</code></td></tr>
+    <tr><td><code>JNE / JNZ</code></td><td>Jump if Not Equal / Not Zero</td><td>ZF=0</td><td><code>if (a != b)</code></td></tr>
+    <tr><td><code>JA / JNBE</code></td><td>Jump if Above (unsigned &gt;)</td><td>CF=0 &amp; ZF=0</td><td><code>if (a &gt; b)</code> unsigned</td></tr>
+    <tr><td><code>JAE / JNB</code></td><td>Jump if Above or Equal (unsigned ≥)</td><td>CF=0</td><td><code>if (a &gt;= b)</code> unsigned</td></tr>
+    <tr><td><code>JB / JNAE</code></td><td>Jump if Below (unsigned &lt;)</td><td>CF=1</td><td><code>if (a &lt; b)</code> unsigned</td></tr>
+    <tr><td><code>JBE / JNA</code></td><td>Jump if Below or Equal (unsigned ≤)</td><td>CF=1 or ZF=1</td><td><code>if (a &lt;= b)</code> unsigned</td></tr>
+  </table>
+
+  <h4>For Signed Comparisons (use with signed data)</h4>
+  <table>
+    <tr><th>Instruction</th><th>Meaning</th><th>C++ Equivalent</th></tr>
+    <tr><td><code>JG / JNLE</code></td><td>Jump if Greater (signed &gt;)</td><td><code>if (a &gt; b)</code> signed</td></tr>
+    <tr><td><code>JGE / JNL</code></td><td>Jump if Greater or Equal (signed ≥)</td><td><code>if (a &gt;= b)</code> signed</td></tr>
+    <tr><td><code>JL / JNGE</code></td><td>Jump if Less (signed &lt;)</td><td><code>if (a &lt; b)</code> signed</td></tr>
+    <tr><td><code>JLE / JNG</code></td><td>Jump if Less or Equal (signed ≤)</td><td><code>if (a &lt;= b)</code> signed</td></tr>
+  </table>
+
+  <h4>Special Jump Instructions</h4>
+  <table>
+    <tr><th>Instruction</th><th>Meaning</th><th>C++ Equivalent</th></tr>
+    <tr><td><code>JC</code></td><td>Jump if Carry Flag is set</td><td>overflow in unsigned add</td></tr>
+    <tr><td><code>JNC</code></td><td>Jump if No Carry</td><td>no overflow</td></tr>
+    <tr><td><code>JO</code></td><td>Jump if Overflow</td><td>signed overflow</td></tr>
+    <tr><td><code>JS</code></td><td>Jump if Sign (result was negative)</td><td><code>if (result &lt; 0)</code></td></tr>
+    <tr><td><code>JNS</code></td><td>Jump if No Sign (result was positive)</td><td><code>if (result &gt;= 0)</code></td></tr>
+    <tr><td><code>JCXZ</code></td><td>Jump if CX == 0</td><td><code>if (cx == 0)</code></td></tr>
+  </table>
+
+  <h3>Implementing If-Else in Assembly</h3>
+  <div class="code-block"><span class="comment">; C++ equivalent:
+; if (ax > bx) { /* true block */ }
+; else         { /* false block */ }</span>
+
+    CMP AX, BX       <span class="comment">; compare AX and BX</span>
+    JBE elseBlock    <span class="comment">; if AX <= BX, jump to else (invert the condition!)</span>
+
+ifBlock:             <span class="comment">; true block (AX > BX)</span>
+    <span class="comment">; ... code for true case ...</span>
+    JMP endIf        <span class="comment">; skip the else block</span>
+
+elseBlock:           <span class="comment">; false block (AX <= BX)</span>
+    <span class="comment">; ... code for false case ...</span>
+
+endIf:               <span class="comment">; code continues here</span></div>
+
+  <div class="tip-box">
+    <div class="box-title">💡 The If-Else Trick — Invert the Condition</div>
+    In assembly, you jump to the <strong>ELSE</strong> block when the condition is <strong>FALSE</strong>.<br>
+    C++: <code>if (a &gt; b)</code> → Assembly: <code>CMP a, b</code> then <code>JBE elseLabel</code> (jump if NOT greater)
+  </div>
+
+  <h3>Complete Example — Find Larger of Two Numbers</h3>
+  <div class="code-block"><span class="keyword">.MODEL</span> SMALL
+<span class="keyword">.STACK</span> 100H
+<span class="keyword">.DATA</span>
+    msg1 DB <span class="string">"Enter number 1: $"</span>
+    msg2 DB <span class="string">"Enter number 2: $"</span>
+    msg3 DB <span class="string">"Larger number is: $"</span>
+<span class="keyword">.CODE</span>
+MAIN PROC
+    MOV AX, @data
+    MOV DS, AX
+
+    <span class="comment">; Input number 1</span>
+    LEA DX, msg1 : MOV AH, 9 : INT 21H
+    MOV AH, 1 : INT 21H        <span class="comment">; read char → AL</span>
+    MOV BL, AL                 <span class="comment">; save num1 in BL</span>
+
+    <span class="comment">; Input number 2</span>
+    LEA DX, msg2 : MOV AH, 9 : INT 21H
+    MOV AH, 1 : INT 21H        <span class="comment">; read char → AL</span>
+    MOV CL, AL                 <span class="comment">; save num2 in CL</span>
+
+    <span class="comment">; Compare and print larger</span>
+    CMP BL, CL
+    JBE printCL                <span class="comment">; if BL <= CL, CL is larger</span>
+    MOV DL, BL                 <span class="comment">; else BL is larger</span>
+    JMP printResult
+printCL:
+    MOV DL, CL
+printResult:
+    LEA DX, msg3 : MOV AH, 9 : INT 21H
+    MOV AH, 2 : INT 21H        <span class="comment">; print larger digit</span>
+
+    MOV AH, 4CH : INT 21H
+MAIN ENDP
+END MAIN</div>
+</div>
+
+
+<!-- ===== LAB 07 ===== -->
+<div id="lab07" class="section">
+  <div class="section-header">
+    <span class="lab-badge">LAB 07</span>
+    <h2>Loop Structures</h2>
+  </div>
+  <p>Lab 07 covers how to implement <strong>loops</strong> in assembly — the LOOP instruction, while loops, for loops, and do-while (until) loops.</p>
+
+  <h3>LOOP — The Built-in Loop Instruction</h3>
+  <div class="kw-card">
+    <div class="kw-title">LOOP destination_label</div>
+    <div class="kw-def">
+      LOOP is a special instruction that does <strong>three things in one</strong>:<br>
+      1. Decrements CX (CX = CX - 1)<br>
+      2. Checks if CX == 0<br>
+      3. If CX ≠ 0, jumps to destination_label. If CX == 0, falls through to next instruction.<br>
+      <strong>CX must be set to the loop count BEFORE the loop begins.</strong>
+    </div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">for (int cx = 5; cx > 0; cx--) {
+    // body
+}</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">    MOV CX, 5      ; CX = 5 (loop will run 5 times)
+
+again:             ; ← label (destination)
+    ; ... loop body ...
+    LOOP again     ; CX--, if CX≠0 jump to "again"
+                   ; when CX reaches 0, loop ends</div>
+    <div class="warning-box">
+      <div class="box-title">⚠️ CX is the ONLY counter register for LOOP</div>
+      LOOP always uses CX. If you use CX inside the loop body for something else, you'll break the loop counter. Use other registers for arithmetic inside the loop, or save/restore CX.
+    </div>
+  </div>
+
+  <h3>Implementing a FOR Loop with LOOP instruction</h3>
+  <div class="code-block"><span class="comment">; C++ equivalent:
+; for (int count = 20; count >= 1; count--)
+;     sum += count;</span>
+
+    MOV AX, 0      <span class="comment">; AX = sum = 0</span>
+    MOV CX, 20     <span class="comment">; CX = 20 (loop runs 20 times, counting DOWN)</span>
+
+forCount:
+    ADD AX, CX     <span class="comment">; sum += current count value</span>
+    LOOP forCount  <span class="comment">; CX--, repeat if CX != 0</span>
+
+<span class="comment">; After loop: AX = 20+19+18+...+1 = 210</span></div>
+
+  <div class="info-box">
+    <div class="box-title">📌 LOOP counts DOWN, not up</div>
+    The LOOP instruction always decrements CX. So the loop naturally counts <strong>from N down to 1</strong>. If you need to count up (1,2,3...), use CX as counter but also track value separately.
+  </div>
+
+  <h3>Implementing a WHILE Loop</h3>
+  <div class="kw-card">
+    <div class="kw-title">While Loop Pattern</div>
+    <div class="kw-def">A while loop checks the condition <strong>before</strong> executing the body. In assembly, you use CMP + conditional jump at the start of the loop.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">while (sum < 1000) {
+    sum += count;
+    count++;
+}</div>
+    <div class="label-small">Assembly Pattern</div>
+    <div class="kw-asm">whileStart:
+    CMP sum, 1000      ; check condition: sum < 1000?
+    JNL endWhile       ; if sum >= 1000 (NOT less), exit loop
+    ADD sum, CX        ; loop body: sum += count
+    INC CX             ; count++
+    JMP whileStart     ; go back and check condition again
+endWhile:</div>
+    <div class="tip-box">
+      <div class="box-title">💡 JNL means "Jump if Not Less" = Jump if ≥</div>
+      To exit a while loop, jump out when the condition is FALSE. <code>while (sum &lt; 1000)</code> → exit when sum is NOT less than 1000 → <code>JNL endWhile</code>
+    </div>
+  </div>
+
+  <h3>Implementing a DO-WHILE (Until) Loop</h3>
+  <div class="kw-card">
+    <div class="kw-title">Do-While / Until Loop Pattern</div>
+    <div class="kw-def">A do-while loop executes the body <strong>first</strong>, then checks the condition. The body always runs at least once.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">do {
+    sum += count;
+    count++;
+} while (sum <= 1000);   // or: until (sum > 1000)</div>
+    <div class="label-small">Assembly Pattern</div>
+    <div class="kw-asm">repeatLabel:
+    ADD sum, CX        ; body executes first
+    INC CX
+    CMP sum, 1000      ; check condition at END
+    JBE repeatLabel    ; if sum <= 1000, repeat</div>
+  </div>
+
+  <h3>Implementing a FOR Loop (counting up)</h3>
+  <div class="code-block"><span class="comment">; C++ equivalent: for (int i = 1; i <= 50; i++) { /* body using i */ }</span>
+
+    MOV BX, 1      <span class="comment">; BX = index (counts up from 1)</span>
+    MOV CX, 50     <span class="comment">; CX = loop counter (50 iterations)</span>
+
+forLoop:
+    <span class="comment">; use BX as the index here</span>
+    INC BX         <span class="comment">; index++</span>
+    LOOP forLoop   <span class="comment">; CX--, repeat if CX != 0</span></div>
+
+  <h3>Example — Print digits 1 to 9 using LOOP</h3>
+  <div class="code-block"><span class="comment">; Prints: 1 2 3 4 5 6 7 8 9</span>
+    MOV CX, 9         <span class="comment">; 9 iterations</span>
+    MOV DL, '1'       <span class="comment">; DL = ASCII '1' (which is 31h)</span>
+    MOV AH, 2
+
+printAgain:
+    INT 21H            <span class="comment">; print character in DL</span>
+    INC DL             <span class="comment">; move to next character</span>
+    LOOP printAgain    <span class="comment">; repeat 9 times total</span></div>
+
+  <h3>Comparison: C++ Loops vs Assembly</h3>
+  <table>
+    <tr><th>C++ Loop</th><th>Assembly Pattern</th><th>Key Instructions</th></tr>
+    <tr><td><code>for(i=N; i&gt;0; i--)</code></td><td>MOV CX, N + label + LOOP label</td><td>LOOP</td></tr>
+    <tr><td><code>while(cond)</code></td><td>label + CMP + Jxx end + JMP label</td><td>CMP, Jxx, JMP</td></tr>
+    <tr><td><code>do { } while(cond)</code></td><td>label + body + CMP + Jxx label</td><td>CMP, Jxx</td></tr>
+    <tr><td><code>for(i=1;i&lt;=N;i++)</code></td><td>MOV BX,1 + LOOP (use BX as index)</td><td>INC, LOOP</td></tr>
+  </table>
+</div>
+
+
+<!-- ===== LAB 08 ===== -->
+<div id="lab08" class="section">
+  <div class="section-header">
+    <span class="lab-badge">LAB 08</span>
+    <h2>Procedures (Functions in Assembly)</h2>
+  </div>
+  <p>Lab 08 introduces procedures — the assembly equivalent of <strong>functions</strong> in C/C++. The key instructions are CALL and RET.</p>
+
+  <h3>PROC / ENDP — Defining a Procedure</h3>
+  <div class="kw-card">
+    <div class="kw-title">procName PROC ... procName ENDP</div>
+    <div class="kw-def">Defines a named block of code (a procedure/function). PROC marks the start; ENDP marks the end. The procedure name acts as a label — you CALL it by name.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">void myProc() {
+    // body
+}                   // ← ENDP</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">myProc PROC     ; ← procedure starts
+    ; body
+    RET             ; ← return to caller
+myProc ENDP     ; ← procedure ends (just a marker for assembler)</div>
+  </div>
+
+  <h3>CALL — Calling a Procedure</h3>
+  <div class="kw-card">
+    <div class="kw-title">CALL procedure_name</div>
+    <div class="kw-def">
+      Transfers execution to the named procedure. Before jumping, CALL automatically <strong>pushes the return address (IP)</strong> onto the stack so RET knows where to come back.<br>
+      Two actions happen:<br>
+      1. Push current IP (next instruction's address) onto stack<br>
+      2. Jump to procedure_name
+    </div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">myFunc();   // function call</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">    CALL myProc    ; 1) push return address to stack
+                   ; 2) jump to myProc
+    ; ← execution resumes here after RET</div>
+  </div>
+
+  <h3>RET — Return from Procedure</h3>
+  <div class="kw-card">
+    <div class="kw-title">RET</div>
+    <div class="kw-def">
+      Returns execution to the instruction after the CALL. It <strong>pops the return address from the stack</strong> and jumps there.<br>
+      RET reverses what CALL did: pops IP from stack → jump to that address.
+    </div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">return;   // return from void function</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">myProc PROC
+    ; ... code ...
+    RET           ; pop return address from stack, jump there
+myProc ENDP</div>
+    <div class="warning-box">
+      <div class="box-title">⚠️ RET vs MOV AH,4CH + INT 21H</div>
+      • <strong>RET</strong> — use at the end of any procedure EXCEPT main. Returns to caller.<br>
+      • <strong>MOV AH,4CH + INT 21H</strong> — use only in MAIN to exit the program. Never use RET in main!
+    </div>
+  </div>
+
+  <h3>How CALL and RET Work with the Stack</h3>
+  <div class="info-box">
+    <div class="box-title">📌 Stack Analogy</div>
+    Think of the stack as a stack of paper plates:<br>
+    <strong>CALL</strong>: writes the return address on a plate and adds it to the top of the stack.<br>
+    <strong>RET</strong>: takes the top plate, reads the address, and jumps there.<br><br>
+    In C++, this happens automatically. In assembly, CALL/RET manage the stack explicitly.
+  </div>
+
+  <h3>Passing Data to Procedures (using Registers)</h3>
+  <p>The most common way to pass data to a procedure is by putting values in registers before calling. The procedure reads from those registers.</p>
+  <div class="code-block"><span class="comment">; C++ equivalent:
+; int add2(int a, int b) { return a + b; }
+; result = add2(3, 2);</span>
+
+<span class="keyword">.CODE</span>
+MAIN PROC
+    MOV AX, @data
+    MOV DS, AX
+
+    MOV CL, 3          <span class="comment">; "argument 1" in CL</span>
+    MOV BL, 2          <span class="comment">; "argument 2" in BL</span>
+    CALL add2nums      <span class="comment">; call the procedure</span>
+    <span class="comment">; result is now in CL (or wherever the procedure puts it)</span>
+
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+
+add2nums PROC          <span class="comment">; procedure definition</span>
+    ADD CL, BL         <span class="comment">; CL = CL + BL = 3 + 2 = 5</span>
+    MOV DL, CL
+    ADD DL, 30H        <span class="comment">; convert to ASCII for display</span>
+    MOV AH, 2
+    INT 21H            <span class="comment">; print result</span>
+    RET                <span class="comment">; return to caller (MAIN)</span>
+add2nums ENDP
+
+END MAIN</div>
+
+  <h3>Calling Procedures Within Procedures (Nested Calls)</h3>
+  <div class="code-block"><span class="comment">; C++ equivalent:
+; void display() { cout << msg; }
+; void save()    { msg = input; display(); }   ← calls display inside save
+; void main()    { input(); save(); }</span>
+
+MAIN PROC
+    CALL input       <span class="comment">; call first procedure</span>
+    CALL save        <span class="comment">; call second procedure</span>
+    MOV AH, 4CH : INT 21H
+MAIN ENDP
+
+input PROC
+    MOV AH, 1 : INT 21H    <span class="comment">; read character</span>
+    RET
+input ENDP
+
+save PROC
+    MOV msg, AL            <span class="comment">; save the input</span>
+    CALL display           <span class="comment">; nested call!</span>
+    RET
+save ENDP
+
+display PROC
+    LEA DX, msg
+    MOV AH, 9 : INT 21H
+    RET
+display ENDP</div>
+
+  <div class="tip-box">
+    <div class="box-title">💡 Order of Procedure Definitions</div>
+    In assembly, procedures can be defined in any order as long as MAIN is defined after .CODE. The assembler reads the whole file first before resolving labels. Typically: MAIN first, then helper procedures below it.
+  </div>
+</div>
+
+
+<!-- ===== LAB 09 ===== -->
+<div id="lab09" class="section">
+  <div class="section-header">
+    <span class="lab-badge">LAB 09</span>
+    <h2>Macros — Inline Code Templates</h2>
+  </div>
+  <p>Lab 09 introduces <strong>macros</strong> — similar to #define macros in C. A macro is a named block of code that gets <em>copy-pasted</em> everywhere it's called (expanded inline), unlike a procedure which has one copy and is CALLed.</p>
+
+  <h3>MACRO / ENDM — Defining a Macro</h3>
+  <div class="kw-card">
+    <div class="kw-title">macroName MACRO [param1, param2, ...]</div>
+    <div class="kw-def">Defines a macro with an optional list of parameters. The body between MACRO and ENDM is the code that will be substituted wherever the macro is invoked. Parameters are replaced by actual values at the point of invocation.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">// A parameterized macro:
+#define PRINT_STRING(data) { MOV AH,9; MOV DX,OFFSET data; INT 21H; }
+
+// Or inline function:
+inline void printStr(char* data) {
+    // ...
+}</div>
+    <div class="label-small">Assembly — Macro Definition</div>
+    <div class="kw-asm">; Macro to print a string (takes 1 parameter: the string label)
+PrintStr MACRO data1
+    MOV AH, 9
+    MOV DX, OFFSET data1    ; load address of the string
+    INT 21H
+ENDM</div>
+    <div class="label-small">Assembly — Macro Invocation (calling/using it)</div>
+    <div class="kw-asm">; In .DATA:
+message1 DB "Hello World$"
+
+; In .CODE:
+PrintStr message1    ; expands to the 3 lines above, with data1 = message1</div>
+  </div>
+
+  <h3>ENDM — End of Macro</h3>
+  <div class="kw-card">
+    <div class="kw-title">ENDM</div>
+    <div class="kw-def">Marks the end of a macro definition. Every MACRO must have a matching ENDM (just like PROC has ENDP).</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">// In C++ there's no ENDM — #define macros end at the line.
+// Multiline macros use backslash \
+#define MYMACRO(x) \
+    line1; \
+    line2;</div>
+  </div>
+
+  <h3>Macro vs Procedure — Key Difference</h3>
+  <table>
+    <tr><th>Feature</th><th>Macro</th><th>Procedure (PROC)</th></tr>
+    <tr><td>How code runs</td><td>Copy-pasted (expanded) inline each time</td><td>One copy, jumped to with CALL</td></tr>
+    <tr><td>Code size</td><td>Grows with each use (larger binary)</td><td>Smaller binary — code exists once</td></tr>
+    <tr><td>Speed</td><td>Faster (no CALL/RET overhead)</td><td>Slightly slower (CALL/RET stack ops)</td></tr>
+    <tr><td>CALL/RET needed?</td><td>No</td><td>Yes</td></tr>
+    <tr><td>C++ equivalent</td><td><code>#define</code> or <code>inline</code></td><td>Regular function</td></tr>
+  </table>
+
+  <div class="info-box">
+    <div class="box-title">📌 Analogy: Macro = Photocopier, Procedure = Library Book</div>
+    <strong>Macro</strong>: Like photocopying the instructions and inserting copies throughout your program.<br>
+    <strong>Procedure</strong>: Like checking out a library book (the code exists in one place, you CALL it when needed).
+  </div>
+
+  <h3>Macro with Multiple Parameters</h3>
+  <div class="code-block"><span class="comment">; Macro with 2 parameters</span>
+AddAndStore MACRO reg1, reg2
+    ADD reg1, reg2     <span class="comment">; adds reg2 to reg1</span>
+    MOV AX, reg1       <span class="comment">; stores result in AX</span>
+ENDM
+
+<span class="comment">; Usage:</span>
+    MOV BX, 10
+    MOV CX, 5
+    AddAndStore BX, CX   <span class="comment">; expands to: ADD BX, CX / MOV AX, BX</span></div>
+
+  <h3>Comments in Macros — Single (;) vs Double (;;) Semicolons</h3>
+  <div class="kw-card">
+    <div class="kw-title">; vs ;; comments inside macros</div>
+    <div class="kw-def">Inside a macro, there are two types of comments:<br>
+    • <code>;</code> single semicolon — shows up in the .lst (listing) file when assembled<br>
+    • <code>;;</code> double semicolon — hidden, does NOT appear in .lst file</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">MyMacro MACRO
+    MOV AH, 9      ; this comment appears in listing file
+    INT 21H        ;; this comment is hidden from listing file
+ENDM</div>
+  </div>
+
+  <h3>Passing Parameters via Stack (Lab 09 Theory)</h3>
+  <p>When a procedure has multiple parameters, they are <strong>pushed onto the stack</strong> in reverse order before calling.</p>
+  <div class="code-block"><span class="comment">; C++ equivalent: sum = add2(value1, value2);</span>
+
+    PUSH CX            <span class="comment">; push value2 first (reverse order)</span>
+    PUSH value1        <span class="comment">; push value1 second</span>
+    CALL add2          <span class="comment">; call procedure</span>
+    ADD SP, 4          <span class="comment">; clean up stack (remove 2 words = 4 bytes)</span>
+    MOV sum, AX        <span class="comment">; result was stored in AX by the procedure</span></div>
+
+  <div class="warning-box">
+    <div class="box-title">⚠️ Why ADD SP, 4 after CALL?</div>
+    After calling a procedure, the parameters you pushed are still on the stack. You must remove them manually by adding to SP (moves stack pointer up = removes items). Each PUSH word = 2 bytes, so 2 parameters = ADD SP, 4. If you don't clean the stack, it overflows eventually!
+  </div>
+
+  <h3>Complete Macro Example</h3>
+  <div class="code-block"><span class="comment">; Macro to display a string</span>
+PrintMsg MACRO msgLabel
+    MOV AH, 9
+    LEA DX, msgLabel
+    INT 21H
+ENDM
+
+<span class="comment">; Macro to print newline</span>
+NewLine MACRO
+    MOV AH, 2
+    MOV DL, 0AH     <span class="comment">; 0Ah = ASCII newline character</span>
+    INT 21H
+    MOV DL, 0DH     <span class="comment">; 0Dh = ASCII carriage return</span>
+    INT 21H
+ENDM
+
+<span class="keyword">.DATA</span>
+    name_str  DB <span class="string">"My name is Maaz$"</span>
+    roll_str  DB <span class="string">"My roll# is 001$"</span>
+
+<span class="keyword">.CODE</span>
+MAIN PROC
+    MOV AX, @data : MOV DS, AX
+    PrintMsg name_str    <span class="comment">; invoke macro with name_str as argument</span>
+    NewLine
+    PrintMsg roll_str
+    MOV AH, 4CH : INT 21H
+MAIN ENDP
+END MAIN</div>
+</div>
+
+
+<!-- ===== LAB 10 ===== -->
+<div id="lab10" class="section">
+  <div class="section-header">
+    <span class="lab-badge">LAB 10</span>
+    <h2>Array Processing</h2>
+  </div>
+  <p>Lab 10 covers arrays in assembly — declaring them, accessing elements, and processing them with loops.</p>
+
+  <h3>DUP — Declare Multiple Elements (Define Array)</h3>
+  <div class="kw-card">
+    <div class="kw-title">DUP (value) — Duplicate / Repeat</div>
+    <div class="kw-def">DUP is used with DB/DW/DD to allocate multiple elements of the same value. It creates an array in memory.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">int arr[1000] = {0};      // array of 1000 ints, initialized to 0
+char arr2[5] = {0};      // uninitialized in assembly uses ?</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">; Declare array with initial values:
+array1  DD  25, 47, 15, 50, 32     ; 5 doublewords with given values
+
+; Declare uninitialized array of 1000 words:
+array2  DW  1000 DUP (?)           ; 1000 uninitialized words
+
+; Declare array of 10 bytes, all initialized to 0:
+array3  DB  10 DUP (0)             ; 10 bytes all set to 0</div>
+    <div class="info-box">
+      <div class="box-title">📌 DUP Syntax</div>
+      <code>name  type  count DUP (initial_value)</code><br>
+      • <code>?</code> means uninitialized<br>
+      • A number means initialize all elements to that value<br>
+      • You can also do: <code>5 DUP (1, 2)</code> → creates 10 bytes: 1,2,1,2,1,2,1,2,1,2
+    </div>
+  </div>
+
+  <h3>Accessing Array Elements</h3>
+  <div class="kw-card">
+    <div class="kw-title">Array Access with Index Register</div>
+    <div class="kw-def">Array elements are accessed using a base address + offset. The BX, SI, or DI registers are used as index registers. Element offset = index × element_size.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">int arr[5] = {10, 20, 30, 40, 50};
+int x = arr[2];   // access element at index 2 = 30</div>
+    <div class="label-small">Assembly — Byte Array (1 byte per element)</div>
+    <div class="kw-asm">; Access arr[0]:   MOV AL, arr[0]   or   MOV AL, arr
+; Access arr[1]:   MOV AL, arr[1]
+; Access arr[BX]:  MOV AL, arr[BX]   ← BX is the index</div>
+    <div class="label-small">Assembly — Word Array (2 bytes per element)</div>
+    <div class="kw-asm">; For word arrays, index must be multiplied by 2 to get byte offset
+; To access arr[3] (where arr is DW):
+    MOV BX, 3
+    ADD BX, BX       ; BX = 3 * 2 = 6 (byte offset)
+    MOV AX, arr[BX]  ; AX = element at index 3</div>
+  </div>
+
+  <h3>Processing an Array with a Loop</h3>
+  <div class="code-block"><span class="comment">; Sum all elements of a byte array
+; C++ equivalent:
+; int sum = 0;
+; for (int i = 0; i < 5; i++) sum += arr[i];</span>
+
+<span class="keyword">.DATA</span>
+    arr DB 10, 20, 30, 40, 50      <span class="comment">; byte array</span>
+
+<span class="keyword">.CODE</span>
+MAIN PROC
+    MOV AX, @data : MOV DS, AX
+
+    MOV CX, 5      <span class="comment">; loop counter = number of elements</span>
+    MOV BX, 0      <span class="comment">; BX = index (starts at 0)</span>
+    MOV AX, 0      <span class="comment">; AX = sum = 0</span>
+
+sumLoop:
+    MOV DL, arr[BX]    <span class="comment">; load arr[BX] into DL</span>
+    ADD AL, DL         <span class="comment">; sum += arr[BX]</span>
+    INC BX             <span class="comment">; move to next element</span>
+    LOOP sumLoop       <span class="comment">; repeat CX times</span>
+
+<span class="comment">; AX now contains the sum</span>
+    MOV AH, 4CH : INT 21H
+MAIN ENDP
+END MAIN</div>
+
+  <h3>EQU — Define a Constant (used heavily in arrays)</h3>
+  <div class="kw-card">
+    <div class="kw-title">name EQU value</div>
+    <div class="kw-def">Defines a named constant. No memory is allocated — the assembler simply substitutes the value wherever the name appears. Used to define array sizes so you can change them in one place.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">#define DIM 9      // or: const int DIM = 9;</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">DIM EQU 9            ; DIM is a constant = 9
+A   DB 1, 2, 3, 4, 5, 6, 7, 8, 9     ; 9 elements
+M   DW (DIM * DIM) DUP (?)            ; matrix: 81 words</div>
+  </div>
+
+  <h3>XOR — Zero a Register (common in array code)</h3>
+  <div class="kw-card">
+    <div class="kw-title">XOR register, register</div>
+    <div class="kw-def">XOR (exclusive OR) of a register with itself always gives 0. <strong>XOR AX, AX</strong> is the fastest way to set AX to zero — used constantly in array processing to reset accumulators and indices.</div>
+    <div class="label-small">C++ Equivalent</div>
+    <div class="kw-cpp">ax = 0;   // XOR AX, AX is equivalent but faster in assembly</div>
+    <div class="label-small">Assembly</div>
+    <div class="kw-asm">XOR AX, AX     ; AX = 0   (faster than MOV AX, 0)
+XOR BX, BX     ; BX = 0   (used to clear index register)</div>
+    <div class="info-box">
+      <div class="box-title">📌 Why XOR instead of MOV AX, 0?</div>
+      <code>XOR AX, AX</code> takes 2 bytes of machine code. <code>MOV AX, 0</code> takes 3 bytes. Both do the same thing — zero a register. Assembly programmers prefer XOR for efficiency.
+    </div>
+  </div>
+
+  <h3>2D Array — Concept and Memory Mapping</h3>
+  <p>8086 has no native 2D array structure. A 2D array (matrix) is stored as a <strong>flat 1D array</strong> in memory with a formula to calculate the index:</p>
+  <div class="info-box">
+    <div class="box-title">📌 2D Array Index Formula</div>
+    For a DIM×DIM matrix M, element M[row][col] is at:<br>
+    <strong>byte_offset = 2 × (row × DIM + col)</strong><br>
+    (multiply by 2 because each element is a DW = 2 bytes)<br><br>
+    <code>C++ M[j][k] = M[j * DIM + k];</code><br>
+    <code>ASM M[2*(j*DIM+k)]</code>
+  </div>
+
+  <div class="code-block"><span class="comment">; 2D Array Example from Lab 10
+; Compute product of each pair from arrays A and B, store in matrix M
+; C++ equivalent:
+; for (int i=0; i &lt; DIM; i++)
+;   for (int j=0; j &lt; DIM; j++)
+;     M[i][j] = A[i] * B[j];</span>
+
+DIM  EQU 3          <span class="comment">; simplified to 3x3 for clarity</span>
+A    DB  1, 2, 3
+B    DB  4, 5, 6
+M    DW  (DIM * DIM) DUP (?)    <span class="comment">; 9-element matrix</span>
+
+<span class="comment">; Outer loop: iterate over A (index in DI)</span>
+    MOV CX, DIM
+    MOV DI, 0
+outerLoop:
+    PUSH CX            <span class="comment">; save outer counter</span>
+    MOV CX, DIM
+    MOV BX, 0
+innerLoop:
+    MOV AX, 0
+    MOV AL, A[DI]      <span class="comment">; load A[i]</span>
+    MUL B[BX]          <span class="comment">; AX = A[i] * B[j]</span>
+    <span class="comment">; compute M index: 2*(DI*DIM + BX)</span>
+    MOV SI, DI
+    PUSH BX
+    MOV BX, DIM
+    MUL BX             <span class="comment">; SI = DI * DIM (byte offset calc)</span>
+    POP BX
+    ADD SI, BX
+    SHL SI, 1          <span class="comment">; SI = SI * 2 (word elements)</span>
+    MOV M[SI], AX      <span class="comment">; store result</span>
+    INC BX
+    LOOP innerLoop
+    INC DI
+    POP CX
+    LOOP outerLoop</div>
+
+  <h3>Key Array Instructions Summary</h3>
+  <table>
+    <tr><th>Instruction/Directive</th><th>Purpose</th><th>C++ Equivalent</th></tr>
+    <tr><td><code>arr DB 1,2,3</code></td><td>Declare initialized array</td><td><code>char arr[] = {1,2,3};</code></td></tr>
+    <tr><td><code>arr DW 10 DUP(?)</code></td><td>Declare uninitialized array of 10 words</td><td><code>short arr[10];</code></td></tr>
+    <tr><td><code>MOV AL, arr[BX]</code></td><td>Access element at index BX</td><td><code>al = arr[bx];</code></td></tr>
+    <tr><td><code>INC BX</code></td><td>Move to next byte element</td><td><code>bx++;</code> (byte array)</td></tr>
+    <tr><td><code>ADD BX, 2</code></td><td>Move to next word element</td><td><code>bx += 2;</code> (word array)</td></tr>
+    <tr><td><code>XOR BX, BX</code></td><td>Reset index to 0</td><td><code>bx = 0;</code></td></tr>
+    <tr><td><code>DIM EQU 9</code></td><td>Define array size constant</td><td><code>const int DIM = 9;</code></td></tr>
+  </table>
+</div>
+
+
+<!-- ===== QUICK REFERENCE ===== -->
+<div id="quickref" class="section">
+  <div class="section-header">
+    <span class="lab-badge">QUICK REF</span>
+    <h2>Quick Reference — All Instructions at a Glance</h2>
+  </div>
+
+  <h3>Arithmetic</h3>
+  <table>
+    <tr><th>Instruction</th><th>Action</th><th>C++ Equivalent</th></tr>
+    <tr><td><code>ADD dst, src</code></td><td>dst = dst + src</td><td><code>a += b;</code></td></tr>
+    <tr><td><code>SUB dst, src</code></td><td>dst = dst - src</td><td><code>a -= b;</code></td></tr>
+    <tr><td><code>INC reg</code></td><td>reg = reg + 1</td><td><code>a++;</code></td></tr>
+    <tr><td><code>DEC reg</code></td><td>reg = reg - 1</td><td><code>a--;</code></td></tr>
+    <tr><td><code>NEG reg</code></td><td>reg = 0 - reg</td><td><code>a = -a;</code></td></tr>
+    <tr><td><code>MUL src</code></td><td>AX = AL × src (unsigned)</td><td><code>result = (unsigned)a * b;</code></td></tr>
+    <tr><td><code>IMUL src</code></td><td>AX = AL × src (signed)</td><td><code>result = a * b;</code></td></tr>
+    <tr><td><code>DIV src</code></td><td>AL = AX/src, AH = AX%src</td><td><code>q=a/b; r=a%b;</code></td></tr>
+    <tr><td><code>IDIV src</code></td><td>Same as DIV, signed</td><td><code>q=a/b; r=a%b;</code> signed</td></tr>
+  </table>
+
+  <h3>Data Movement</h3>
+  <table>
+    <tr><th>Instruction</th><th>Action</th><th>C++ Equivalent</th></tr>
+    <tr><td><code>MOV dst, src</code></td><td>dst = src</td><td><code>dst = src;</code></td></tr>
+    <tr><td><code>LEA dst, var</code></td><td>dst = address of var</td><td><code>dst = &amp;var;</code></td></tr>
+    <tr><td><code>PUSH src</code></td><td>Push value onto stack</td><td>(push to function call stack)</td></tr>
+    <tr><td><code>POP dst</code></td><td>Pop value from stack into dst</td><td>(pop from function call stack)</td></tr>
+    <tr><td><code>XOR r, r</code></td><td>r = 0 (zero a register)</td><td><code>r = 0;</code></td></tr>
+  </table>
+
+  <h3>Control Flow</h3>
+  <table>
+    <tr><th>Instruction</th><th>Action</th><th>C++ Equivalent</th></tr>
+    <tr><td><code>JMP label</code></td><td>Unconditional jump</td><td><code>goto label;</code></td></tr>
+    <tr><td><code>CMP a, b</code></td><td>Set flags (a-b, no store)</td><td>(implicit in if conditions)</td></tr>
+    <tr><td><code>JE / JZ</code></td><td>Jump if equal / zero</td><td><code>if (a == b)</code></td></tr>
+    <tr><td><code>JNE / JNZ</code></td><td>Jump if not equal</td><td><code>if (a != b)</code></td></tr>
+    <tr><td><code>JA</code></td><td>Jump if above (unsigned &gt;)</td><td><code>if (a &gt; b)</code> unsigned</td></tr>
+    <tr><td><code>JB</code></td><td>Jump if below (unsigned &lt;)</td><td><code>if (a &lt; b)</code> unsigned</td></tr>
+    <tr><td><code>JAE</code></td><td>Jump if above or equal</td><td><code>if (a &gt;= b)</code> unsigned</td></tr>
+    <tr><td><code>JBE</code></td><td>Jump if below or equal</td><td><code>if (a &lt;= b)</code> unsigned</td></tr>
+    <tr><td><code>JG</code></td><td>Jump if greater (signed &gt;)</td><td><code>if (a &gt; b)</code> signed</td></tr>
+    <tr><td><code>JL</code></td><td>Jump if less (signed &lt;)</td><td><code>if (a &lt; b)</code> signed</td></tr>
+    <tr><td><code>JGE</code></td><td>Jump if greater or equal (signed)</td><td><code>if (a &gt;= b)</code> signed</td></tr>
+    <tr><td><code>JLE</code></td><td>Jump if less or equal (signed)</td><td><code>if (a &lt;= b)</code> signed</td></tr>
+    <tr><td><code>JS</code></td><td>Jump if sign (negative)</td><td><code>if (result &lt; 0)</code></td></tr>
+    <tr><td><code>JCXZ</code></td><td>Jump if CX == 0</td><td><code>if (cx == 0)</code></td></tr>
+    <tr><td><code>LOOP label</code></td><td>CX--, jump if CX≠0</td><td><code>for (cx=N; cx&gt;0; cx--)</code></td></tr>
+    <tr><td><code>CALL proc</code></td><td>Call procedure (push IP + jump)</td><td><code>proc();</code></td></tr>
+    <tr><td><code>RET</code></td><td>Return (pop IP + jump)</td><td><code>return;</code></td></tr>
+  </table>
+
+  <h3>Directives (Assembler Commands)</h3>
+  <table>
+    <tr><th>Directive</th><th>Meaning</th><th>C++ Equivalent</th></tr>
+    <tr><td><code>.MODEL SMALL</code></td><td>Set memory model</td><td>(linker flags)</td></tr>
+    <tr><td><code>.STACK 100H</code></td><td>Reserve stack space</td><td>(automatic)</td></tr>
+    <tr><td><code>.DATA</code></td><td>Start data segment</td><td>Global variable section</td></tr>
+    <tr><td><code>.CODE</code></td><td>Start code segment</td><td>Function definitions section</td></tr>
+    <tr><td><code>DB</code></td><td>Define Byte (1 byte)</td><td><code>char</code></td></tr>
+    <tr><td><code>DW</code></td><td>Define Word (2 bytes)</td><td><code>short int</code></td></tr>
+    <tr><td><code>DD</code></td><td>Define Double Word (4 bytes)</td><td><code>int</code></td></tr>
+    <tr><td><code>EQU</code></td><td>Define constant (no memory)</td><td><code>#define</code></td></tr>
+    <tr><td><code>DUP(n)</code></td><td>Repeat n times (array)</td><td><code>type arr[n];</code></td></tr>
+    <tr><td><code>PROC / ENDP</code></td><td>Define procedure</td><td>Function definition</td></tr>
+    <tr><td><code>MACRO / ENDM</code></td><td>Define macro</td><td><code>#define</code> multiline</td></tr>
+    <tr><td><code>END label</code></td><td>End of file, entry point</td><td><code>main()</code> entry</td></tr>
+  </table>
+
+  <h3>DOS INT 21H Summary</h3>
+  <table>
+    <tr><th>AH value</th><th>Function</th><th>Setup</th><th>Result</th></tr>
+    <tr><td><code>01H</code></td><td>Read char with echo</td><td>—</td><td>char in AL</td></tr>
+    <tr><td><code>02H</code></td><td>Print single char</td><td>char in DL</td><td>prints DL</td></tr>
+    <tr><td><code>08H</code></td><td>Read char no echo</td><td>—</td><td>char in AL</td></tr>
+    <tr><td><code>09H</code></td><td>Print string</td><td>address in DX, ends with '$'</td><td>prints string</td></tr>
+    <tr><td><code>4CH</code></td><td>Exit program</td><td>—</td><td>terminates</td></tr>
+  </table>
+
+  <div class="tip-box" style="margin-top:20px;">
+    <div class="box-title">💡 To Print as PDF</div>
+    Open this file in any browser (Firefox / Chrome / Edge) → Press <strong>Ctrl+P</strong> → Choose <strong>"Save as PDF"</strong> or your printer → Done!<br>
+    For best results: set margins to "None" or "Minimum" and enable "Background graphics" in print settings.
+  </div>
+</div>
+
+<!-- footer -->
+<div style="text-align:center; color:#888; font-size:0.82em; margin-top:20px; padding-bottom:30px;">
+  CAO Labs 5–10 Study Guide &nbsp;|&nbsp; x86 Assembly (8086) &nbsp;|&nbsp; Department of Software Engineering<br>
+  All content based on official CAO lab manual. Explanations added for C/C++ background students.
+</div>
+
+</div><!-- end container -->
+</body>
+</html>
